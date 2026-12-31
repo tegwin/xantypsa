@@ -10,7 +10,7 @@
 // how everything reads, immediately, without touching a single record.
 
 export type RefEntity =
-  | 'ticket' | 'quote' | 'invoice' | 'contract' | 'project' | 'opportunity';
+  | 'ticket' | 'quote' | 'invoice' | 'contract' | 'project' | 'opportunity' | 'company';
 
 export const DEFAULT_PREFIXES: Record<RefEntity, string> = {
   ticket: 'TKT',
@@ -19,6 +19,7 @@ export const DEFAULT_PREFIXES: Record<RefEntity, string> = {
   contract: 'CON',
   project: 'PRJ',
   opportunity: 'OPP',
+  company: 'CMP',
 };
 
 export const ENTITY_LABELS: Record<RefEntity, string> = {
@@ -28,6 +29,7 @@ export const ENTITY_LABELS: Record<RefEntity, string> = {
   contract: 'Contracts',
   project: 'Projects',
   opportunity: 'Opportunities',
+  company: 'Companies',
 };
 
 export interface RefFormat {

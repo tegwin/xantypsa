@@ -19,6 +19,24 @@ actually do business with.
 A contact belongs to its company, so converting a prospect moves its people
 into the main contact list at the same moment. Nothing is re-keyed.
 
+## Your own organisation, and company numbers
+
+Every company carries a number of its own, per tenant, shown as a reference the
+same way a ticket or a quote is: `CMP-00000`. The prefix, separator and padding
+come from the shared scheme under Settings, Service Desk, so changing them
+changes companies along with everything else.
+
+**Your own organisation is always number 0.** That is the company internal work
+is logged against, and it was previously indistinguishable from a customer in
+the list, which is how internal time ended up filed against a client. It now
+sits at the top of the companies list, carries a **Your organisation** badge,
+and reads as `CMP-00000` wherever a reference is shown. The catch-all is
+labelled too.
+
+Customers number from 1 upward, in the order they were created. Nothing is
+renumbered when a company is deleted: the number a customer was given is the
+number they keep.
+
 ### Where a prospect comes from
 
 A prospect is created when you:

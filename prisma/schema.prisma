@@ -342,6 +342,10 @@ model ContactCompany {
 model Company {
   id            String   @id @default(cuid())
   tenantId      String
+  /// The number people quote, per tenant. The MSP's own organisation is always
+  /// 0, so it sorts and reads as the root record; everything else counts from
+  /// 1. Nullable only so existing rows can be backfilled.
+  companyNumber Int?
   name          String
   website       String?
   /// The company's own logo, read off its website. A URL on their server, so
@@ -398,6 +402,7 @@ model Company {
   projects         Project[]
   assets           Asset[]
 
+  @@unique([tenantId, companyNumber])
   @@index([tenantId])
   @@map("companies")
 }

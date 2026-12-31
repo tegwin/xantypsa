@@ -2,14 +2,17 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { PageHeader, Button, DataTable, Badge, SearchInput, Modal, Input, Select } from "@/components/ui";
-import { Plus, Building2, Globe, MapPin, Eye, Pencil } from "lucide-react";
+import { Plus, Building2, Globe, MapPin, Eye, Pencil, Home } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import { COUNTRIES } from "@/lib/countries";
 import toast from "react-hot-toast";
 import Can from '@/components/Can';
+import { useReferenceFormat } from '@/hooks/useReferenceFormat';
+import { isOwnCompany } from '@/lib/companyNumber';
 
 interface Company {
-  id: string; name: string; type: string; industry: string; phone: string; email: string;
+  id: string; companyNumber: number | null; isSystem: boolean; isCatchAll: boolean;
+  name: string; type: string; industry: string; phone: string; email: string;
   website: string; logoUrl?: string; city: string; isActive: boolean; contacts: number; tickets: number; contracts: number; createdAt: string;
 }
 
@@ -40,6 +43,7 @@ function CompanyLogo({ name, logoUrl }: { name: string; logoUrl?: string }) {
 
 export default function CompaniesClient({ companies: initial }: { companies: Company[] }) {
   const router = useRouter();
+  const { ref } = useReferenceFormat();
   const [search, setSearch] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState({ name: "", type: "customer", industry: "", email: "", phone: "", website: "", city: "", country: "" });
@@ -56,10 +60,32 @@ export default function CompaniesClient({ companies: initial }: { companies: Com
   }
 
   const columns = [
+    { key: "companyNumber", header: "Reference", render: (c: Company) => (
+      <span className="font-mono text-xs text-surface-400">{ref('company', c.companyNumber)}</span>
+    ), className: "w-28" },
     { key: "name", header: "Company", render: (c: Company) => (
       <div className="flex items-center gap-3">
         <CompanyLogo name={c.name} logoUrl={c.logoUrl} />
-        <div><p className="font-medium text-surface-100">{c.name}</p>{c.industry && <p className="text-xs text-surface-500">{c.industry}</p>}</div>
+        <div>
+          <p className="flex items-center gap-2 font-medium text-surface-100">
+            {c.name}
+            {/* Your own organisation, not a customer. It was indistinguishable
+                from the rest of the list, which is how internal work ended up
+                filed against a client. */}
+            {isOwnCompany(c) && (
+              <span className="inline-flex items-center gap-1 rounded-md bg-brand-500/15 px-1.5 py-0.5 text-[11px] font-medium text-brand-300 ring-1 ring-inset ring-brand-500/30">
+                <Home className="h-3 w-3" />
+                Your organisation
+              </span>
+            )}
+            {c.isCatchAll && (
+              <span className="inline-flex items-center gap-1 rounded-md bg-surface-600/40 px-1.5 py-0.5 text-[11px] font-medium text-surface-300">
+                Catch-all
+              </span>
+            )}
+          </p>
+          {c.industry && <p className="text-xs text-surface-500">{c.industry}</p>}
+        </div>
       </div>
     )},
     { key: "type", header: "Type", render: (c: Company) => <Badge variant="status" status={c.type}>{c.type}</Badge> },

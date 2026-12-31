@@ -9,6 +9,7 @@
 // would be dropped rather than land somewhere a human will see it.
 
 import { PrismaClient } from '@prisma/client';
+import { OWN_COMPANY_NUMBER, nextCompanyNumber } from './companyNumber';
 
 export const CATCH_ALL_NAME = 'Unassigned (Catch-All)';
 
@@ -37,11 +38,18 @@ export async function ensureSystemCompanies(
     own = existing
       ? await prisma.company.update({
           where: { id: existing.id },
-          data: { isSystem: true, ...(ownDomain ? { emailDomains: [ownDomain] } : {}) },
+          data: {
+            isSystem: true,
+            companyNumber: OWN_COMPANY_NUMBER,
+            ...(ownDomain ? { emailDomains: [ownDomain] } : {}),
+          },
         })
       : await prisma.company.create({
           data: {
             tenantId,
+            // The MSP's own organisation is always 0, so it reads and sorts as
+            // the root record wherever companies are listed.
+            companyNumber: OWN_COMPANY_NUMBER,
             name: tenantName,
             type: 'internal',
             isSystem: true,
@@ -58,6 +66,7 @@ export async function ensureSystemCompanies(
     catchAll = await prisma.company.create({
       data: {
         tenantId,
+        companyNumber: await nextCompanyNumber(prisma, tenantId),
         name: CATCH_ALL_NAME,
         type: 'customer',
         isSystem: true,

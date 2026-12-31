@@ -10,11 +10,14 @@ export default async function CompaniesPage() {
     // mixed into the customer list.
     where: { tenantId: session.user.tenantId, type: { not: 'prospect' } },
     include: { _count: { select: { contacts: true, tickets: true, contracts: true } } },
-    orderBy: { createdAt: 'desc' },
+    // The MSP's own organisation is number 0, so numbering ascending puts it
+    // at the top where it belongs; everything else keeps a stable order.
+    orderBy: { companyNumber: 'asc' },
     take: 100,
   });
   return <CompaniesClient companies={companies.map((c) => ({
-    id: c.id, name: c.name, type: c.type, industry: c.industry || '', phone: c.phone || '',
+    id: c.id, companyNumber: c.companyNumber, isSystem: c.isSystem, isCatchAll: c.isCatchAll,
+    name: c.name, type: c.type, industry: c.industry || '', phone: c.phone || '',
     email: c.email || '', website: c.website || '', logoUrl: c.logoUrl || '', city: c.city || '', isActive: c.isActive,
     contacts: c._count.contacts, tickets: c._count.tickets, contracts: c._count.contracts,
     createdAt: c.createdAt.toISOString(),

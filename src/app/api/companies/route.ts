@@ -4,6 +4,7 @@ import { withTenant, jsonResponse, errorResponse, parseSearchParams } from '@/li
 import { dispatchWebhookEvent } from '@/lib/webhooks';
 import { normaliseDomains } from '@/lib/emailRouting';
 import { lookupLogoFromWebsite } from '@/lib/websiteLookup';
+import { nextCompanyNumber } from '@/lib/companyNumber';
 
 export const GET = withTenant(async (req: NextRequest, session: any) => {
   const p = parseSearchParams(req.url);
@@ -44,6 +45,9 @@ export const POST = withTenant(async (req: NextRequest, session: any) => {
   const company = await prisma.company.create({
     data: {
       tenantId: session.user.tenantId,
+      // Counts on from the highest in use. Never 0: that is the MSP's own
+      // organisation and nothing else.
+      companyNumber: await nextCompanyNumber(prisma, session.user.tenantId),
       name: body.name,
       type: body.type || 'prospect',
       email: body.email || null,

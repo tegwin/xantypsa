@@ -6,6 +6,7 @@ import { useApi, apiPatch, apiDelete } from '@/hooks/useApi';
 import { PageHeader, StatusBadge, LoadingSpinner, StatCard, Modal } from '@/components/ui';
 import { formatCurrency } from '@/lib/utils';
 import { useRouter, useParams } from 'next/navigation';
+import { useReferenceFormat } from '@/hooks/useReferenceFormat';
 import {
   Users, Ticket, Receipt, Handshake, Edit, Trash2,
 } from 'lucide-react';
@@ -29,6 +30,7 @@ import AssetsTab from './tabs/AssetsTab';
 export default function CompanyDetailPage() {
   const router = useRouter();
   const { id } = useParams();
+  const { ref } = useReferenceFormat();
   const { data: company, loading, refetch } = useApi<any>(`/api/companies/${id}`);
   const [editing, setEditing] = useState(false);
   const [editForm, setEditForm] = useState<any>({});
@@ -110,7 +112,12 @@ export default function CompanyDetailPage() {
           />
         </div>
       )}
-      <PageHeader title={company.name} subtitle={`${company.type} • ${company.industry || 'No industry'}`}>
+      {/* The reference and, for your own organisation, a badge: the same two
+          marks the list carries, so a company reads the same in both places. */}
+      <PageHeader
+        title={company.name}
+        subtitle={`${ref('company', company.companyNumber)} · ${company.type} · ${company.industry || 'No industry'}`}
+      >
         <div className="flex gap-2">
           <button onClick={startEdit} className="btn-secondary flex items-center gap-1.5">
             <Edit className="w-3.5 h-3.5" /> Edit
