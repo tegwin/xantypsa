@@ -90,7 +90,7 @@ export default function ContractsTab({ company, onRefresh }: ContractsTabProps) 
   };
 
   const formatDate = (d: string | null) => {
-    if (!d) return '\u2014';
+    if (!d) return '-';
     return new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   };
 

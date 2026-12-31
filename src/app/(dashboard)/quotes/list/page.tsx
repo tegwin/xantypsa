@@ -55,12 +55,12 @@ export default function QuotesPage() {
                   <Link href={`/quotes/${r.id}`} className="text-blue-400 hover:text-blue-300 font-mono">{r.quoteNumber}</Link>
                 )},
                 { key: 'title', label: 'Title', render: (r: any) => <span className="text-white font-medium">{r.title}</span> },
-                { key: 'company', label: 'Company', render: (r: any) => r.company?.name || '\u2014' },
+                { key: 'company', label: 'Company', render: (r: any) => r.company?.name || '-' },
                 { key: 'status', label: 'Status', render: (r: any) => <StatusBadge status={r.status} /> },
                 { key: 'total', label: 'Total', render: (r: any) => <span className="font-semibold text-white">{formatCurrency(r.total)}</span> },
                 { key: 'validUntil', label: 'Valid Until', render: (r: any) => (
                   <span className={r.validUntil && new Date(r.validUntil) < new Date() ? 'text-red-400' : 'text-slate-400'}>
-                    {r.validUntil ? formatDate(r.validUntil) : '\u2014'}
+                    {r.validUntil ? formatDate(r.validUntil) : '-'}
                   </span>
                 )},
                 { key: 'createdAt', label: 'Created', render: (r: any) => <span className="text-slate-400 text-sm">{formatDate(r.createdAt)}</span> },

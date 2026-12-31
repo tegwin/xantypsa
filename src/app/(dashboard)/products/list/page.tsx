@@ -109,10 +109,10 @@ export default function ProductsPage() {
             <DataTable
               columns={[
                 { key: 'name', label: 'Name', render: (r: any) => <span className="text-white font-medium">{r.name}</span> },
-                { key: 'sku', label: 'SKU', render: (r: any) => <span className="text-slate-400 font-mono text-xs">{r.sku || '\u2014'}</span> },
+                { key: 'sku', label: 'SKU', render: (r: any) => <span className="text-slate-400 font-mono text-xs">{r.sku || '-'}</span> },
                 { key: 'type', label: 'Type', render: (r: any) => <span className="capitalize text-slate-300">{r.type}</span> },
                 { key: 'unitPrice', label: 'Price', render: (r: any) => <span className="text-white">{formatCurrency(r.unitPrice)}</span> },
-                { key: 'cost', label: 'Cost', render: (r: any) => <span className="text-slate-400">{r.cost ? formatCurrency(r.cost) : '\u2014'}</span> },
+                { key: 'cost', label: 'Cost', render: (r: any) => <span className="text-slate-400">{r.cost ? formatCurrency(r.cost) : '-'}</span> },
                 { key: 'taxRate', label: 'Tax', render: (r: any) => <span className="text-slate-400">{r.taxRate}%</span> },
                 { key: 'billingType', label: 'Billing', render: (r: any) => (
                   <span className="text-slate-300 text-xs">

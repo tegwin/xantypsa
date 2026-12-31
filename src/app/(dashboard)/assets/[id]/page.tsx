@@ -78,7 +78,7 @@ export default function AssetDetailPage() {
   };
 
   const formatDate = (d: string | null) => {
-    if (!d) return '\u2014';
+    if (!d) return '-';
     return new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   };
 
@@ -128,19 +128,19 @@ export default function AssetDetailPage() {
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
                 <span className="text-slate-500">Asset Tag</span>
-                <p className="text-white font-mono">{asset.assetTag || '\u2014'}</p>
+                <p className="text-white font-mono">{asset.assetTag || '-'}</p>
               </div>
               <div>
                 <span className="text-slate-500">Serial Number</span>
-                <p className="text-white font-mono">{asset.serialNumber || '\u2014'}</p>
+                <p className="text-white font-mono">{asset.serialNumber || '-'}</p>
               </div>
               <div>
                 <span className="text-slate-500">Manufacturer</span>
-                <p className="text-white">{asset.manufacturer || '\u2014'}</p>
+                <p className="text-white">{asset.manufacturer || '-'}</p>
               </div>
               <div>
                 <span className="text-slate-500">Model</span>
-                <p className="text-white">{asset.model || '\u2014'}</p>
+                <p className="text-white">{asset.model || '-'}</p>
               </div>
               <div>
                 <span className="text-slate-500">Purchase Date</span>
@@ -176,7 +176,7 @@ export default function AssetDetailPage() {
                 </div>
                 <div>
                   <span className="text-slate-500">External ID</span>
-                  <p className="text-white font-mono">{asset.rmmExternalId || '\u2014'}</p>
+                  <p className="text-white font-mono">{asset.rmmExternalId || '-'}</p>
                 </div>
               </div>
             </div>

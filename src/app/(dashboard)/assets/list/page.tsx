@@ -185,14 +185,14 @@ export default function AssetsListPage() {
                   key: 'assetTag',
                   label: 'Asset Tag',
                   render: (r: any) => (
-                    <span className="text-slate-400 font-mono text-xs">{r.assetTag || '\u2014'}</span>
+                    <span className="text-slate-400 font-mono text-xs">{r.assetTag || '-'}</span>
                   ),
                 },
                 {
                   key: 'serialNumber',
                   label: 'Serial Number',
                   render: (r: any) => (
-                    <span className="text-slate-400 font-mono text-xs">{r.serialNumber || '\u2014'}</span>
+                    <span className="text-slate-400 font-mono text-xs">{r.serialNumber || '-'}</span>
                   ),
                 },
                 {
@@ -208,7 +208,7 @@ export default function AssetsListPage() {
                   key: 'company',
                   label: 'Company',
                   render: (r: any) => (
-                    <span className="text-slate-300 text-sm">{r.company?.name || '\u2014'}</span>
+                    <span className="text-slate-300 text-sm">{r.company?.name || '-'}</span>
                   ),
                 },
                 {
