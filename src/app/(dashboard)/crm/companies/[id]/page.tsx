@@ -8,7 +8,7 @@ import { formatCurrency } from '@/lib/utils';
 import { useRouter, useParams } from 'next/navigation';
 import { useReferenceFormat } from '@/hooks/useReferenceFormat';
 import {
-  Users, Ticket, Receipt, Handshake, Edit, Trash2,
+  Users, Ticket, Receipt, Handshake, Edit, Trash2, Home,
 } from 'lucide-react';
 
 import OverviewTab from './tabs/OverviewTab';
@@ -115,7 +115,24 @@ export default function CompanyDetailPage() {
       {/* The reference and, for your own organisation, a badge: the same two
           marks the list carries, so a company reads the same in both places. */}
       <PageHeader
-        title={company.name}
+        title={
+          <>
+            {company.name}
+            {/* The same badge the companies list carries, so your own
+                organisation reads the same wherever you meet it. */}
+            {company.isSystem && !company.isCatchAll && (
+              <span className="inline-flex items-center gap-1 rounded-md bg-brand-500/15 px-2 py-1 text-xs font-medium text-brand-300 ring-1 ring-inset ring-brand-500/30">
+                <Home className="h-3.5 w-3.5" />
+                Your organisation
+              </span>
+            )}
+            {company.isCatchAll && (
+              <span className="inline-flex items-center rounded-md bg-surface-600/40 px-2 py-1 text-xs font-medium text-surface-300">
+                Catch-all
+              </span>
+            )}
+          </>
+        }
         subtitle={`${ref('company', company.companyNumber)} · ${company.type} · ${company.industry || 'No industry'}`}
       >
         <div className="flex gap-2">

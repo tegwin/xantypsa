@@ -50,9 +50,10 @@ changes companies along with everything else.
 **Your own organisation is always number 0.** That is the company internal work
 is logged against, and it was previously indistinguishable from a customer in
 the list, which is how internal time ended up filed against a client. It now
-sits at the top of the companies list, carries a **Your organisation** badge,
-and reads as `CMP-00000` wherever a reference is shown. The catch-all is
-labelled too.
+sits at the top of the companies list and carries a **Your organisation**
+badge, on the list and again in the heading of its own page, so it reads the
+same wherever you meet it. It is `CMP-00000` wherever a reference is shown, and
+the catch-all is labelled in both places too.
 
 Customers number from 1 upward, in the order they were created. Nothing is
 renumbered when a company is deleted: the number a customer was given is the

@@ -519,7 +519,8 @@ export function SearchInput({ value, onChange, placeholder = 'Search...', classN
 // PAGE HEADER
 // ============================================================
 interface PageHeaderProps {
-  title: string;
+  /** A node, not just a string, so a heading can carry a badge beside it. */
+  title: React.ReactNode;
   description?: string;
   subtitle?: string;
   actions?: React.ReactNode;
@@ -531,7 +532,7 @@ export function PageHeader({ title, description, subtitle, actions, children }: 
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
       <div>
-        <h1 className="text-2xl font-bold text-surface-50 tracking-tight">{title}</h1>
+        <h1 className="flex items-center gap-3 text-2xl font-bold tracking-tight text-surface-50">{title}</h1>
         {desc && <p className="text-sm text-surface-400 mt-1">{desc}</p>}
       </div>
       {(actions || children) && <div className="flex items-center gap-3">{actions || children}</div>}
