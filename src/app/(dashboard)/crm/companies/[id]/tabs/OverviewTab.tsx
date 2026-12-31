@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { StatusBadge } from '@/components/ui';
 import { formatRelativeTime } from '@/lib/utils';
+import { useReferenceFormat } from '@/hooks/useReferenceFormat';
+import toast from 'react-hot-toast';
 import {
   Globe, Phone, Mail, MapPin, ExternalLink,
   AtSign,
@@ -10,9 +12,34 @@ import {
 
 interface OverviewTabProps {
   company: any;
+  /** Called after the account number is saved, so the page can refresh. */
+  onUpdate?: () => void;
 }
 
-export default function OverviewTab({ company }: OverviewTabProps) {
+export default function OverviewTab({ company, onUpdate }: OverviewTabProps) {
+  const { ref } = useReferenceFormat();
+
+  // Typed straight into the field and saved when it loses focus. There is no
+  // Save button because there is one value, and a button for one value is a
+  // button nobody presses.
+  const saveAccountNumber = async (value: string) => {
+    const next = value.trim();
+    if (next === (company.accountNumber || '')) return;
+    try {
+      const res = await fetch(`/api/companies/${company.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ accountNumber: next }),
+      });
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error || 'Could not save that');
+      toast.success(next ? 'Account number saved' : 'Account number cleared');
+      onUpdate?.();
+    } catch (err: any) {
+      toast.error(err.message);
+    }
+  };
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div className="lg:col-span-2 space-y-6">
@@ -23,6 +50,22 @@ export default function OverviewTab({ company }: OverviewTabProps) {
             <div>
               <span className="text-slate-400 block mb-1">Company Name</span>
               <span className="text-white">{company.name}</span>
+            </div>
+            {/* Ours, assigned and fixed. Quoted on the phone and used by the
+                API, so it is shown but never editable. */}
+            <div>
+              <span className="mb-1 block text-slate-400">ID</span>
+              <span className="font-mono text-xs text-white">{ref('company', company.companyNumber)}</span>
+            </div>
+            {/* Theirs, typed in, and the link to the accounting package. */}
+            <div>
+              <span className="mb-1 block text-slate-400">Account number</span>
+              <input
+                defaultValue={company.accountNumber || ''}
+                onBlur={(e) => saveAccountNumber(e.target.value)}
+                placeholder="Their code in your accounting package"
+                className="w-full max-w-[260px] rounded-lg border border-surface-700 bg-surface-800 px-2 py-1.5 font-mono text-xs text-white transition-colors hover:border-blue-500/50"
+              />
             </div>
             <div>
               <span className="text-slate-400 block mb-1">Type</span>

@@ -6,6 +6,29 @@ import { normaliseDomains } from '@/lib/emailRouting';
 import { lookupLogoFromWebsite } from '@/lib/websiteLookup';
 import { nextCompanyNumber } from '@/lib/companyNumber';
 
+/**
+ * Is this accounting code already on another company in this tenant?
+ *
+ * Checked here rather than left to the unique index, so a clash reads as a
+ * sentence instead of a Prisma constraint error.
+ */
+async function accountNumberTaken(
+  tenantId: string,
+  accountNumber: string | null,
+  exceptCompanyId?: string,
+): Promise<boolean> {
+  if (!accountNumber) return false;
+  const clash = await prisma.company.findFirst({
+    where: {
+      tenantId,
+      accountNumber,
+      ...(exceptCompanyId ? { id: { not: exceptCompanyId } } : {}),
+    },
+    select: { id: true },
+  });
+  return !!clash;
+}
+
 export const GET = withTenant(async (req: NextRequest, session: any) => {
   const p = parseSearchParams(req.url);
   const tenantId = session.user.tenantId;
@@ -42,6 +65,11 @@ export const POST = withTenant(async (req: NextRequest, session: any) => {
   const body = await req.json();
   if (!body.name) return errorResponse('Company name is required');
 
+  const accountNumber = body.accountNumber?.trim() || null;
+  if (await accountNumberTaken(session.user.tenantId, accountNumber)) {
+    return errorResponse(`Account number ${accountNumber} is already on another company`, 400);
+  }
+
   const company = await prisma.company.create({
     data: {
       tenantId: session.user.tenantId,
@@ -67,6 +95,10 @@ export const POST = withTenant(async (req: NextRequest, session: any) => {
       country: body.country || null,
       industry: body.industry || null,
       notes: body.notes || null,
+      // Typed in, not generated: this is the company's code in the accounting
+      // package. Blank stays null so the per-tenant unique index does not see
+      // every unlinked company as a duplicate empty string.
+      accountNumber,
       // Auto-create "Main" site with company address
       sites: {
         create: {

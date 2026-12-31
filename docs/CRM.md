@@ -19,9 +19,30 @@ actually do business with.
 A contact belongs to its company, so converting a prospect moves its people
 into the main contact list at the same moment. Nothing is re-keyed.
 
+## Two numbers on a company, and what each is for
+
+They are different things and they are kept apart on purpose.
+
+| | **ID** | **Account number** |
+|---|---|---|
+| Who sets it | The system | You |
+| Can it be edited | No | Yes |
+| What it is for | Quoting a company, searching, the API | Linking the company to its record in Xero, QuickBooks or Sage |
+| Shape | A number, shown as `CMP-00042` | Free text, whatever the accounting package uses |
+| Must it be unique | Yes, per tenant | Yes when set, per tenant |
+| Can it be blank | No | Yes, until the company is linked |
+
+Both are searchable from the companies list, so a code read off an invoice
+finds the company it belongs to.
+
+The account number is edited on the company's own page, under Company Details.
+It saves when you leave the field. Entering one that another company already
+holds is refused by name, so two companies can never point at one ledger
+account.
+
 ## Your own organisation, and company numbers
 
-Every company carries a number of its own, per tenant, shown as a reference the
+Every company carries an ID of its own, per tenant, shown as a reference the
 same way a ticket or a quote is: `CMP-00000`. The prefix, separator and padding
 come from the shared scheme under Settings, Service Desk, so changing them
 changes companies along with everything else.

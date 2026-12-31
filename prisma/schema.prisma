@@ -342,10 +342,17 @@ model ContactCompany {
 model Company {
   id            String   @id @default(cuid())
   tenantId      String
-  /// The number people quote, per tenant. The MSP's own organisation is always
-  /// 0, so it sorts and reads as the root record; everything else counts from
-  /// 1. Nullable only so existing rows can be backfilled.
+  /// The built-in id: a per-tenant sequence used for searching, for quoting a
+  /// company, and over the API. The MSP's own organisation is always 0, so it
+  /// sorts and reads as the root record; everything else counts from 1.
+  /// Assigned by the system and never edited. Nullable only so existing rows
+  /// could be backfilled.
   companyNumber Int?
+  /// The customer's code in the accounting package, typed in by the MSP. Free
+  /// text because Xero, QuickBooks and Sage all shape theirs differently, and
+  /// an MSP migrating in brings whatever its old system used. Unique per
+  /// tenant when set, so two companies cannot both claim one ledger account.
+  accountNumber String?
   name          String
   website       String?
   /// The company's own logo, read off its website. A URL on their server, so
@@ -403,6 +410,7 @@ model Company {
   assets           Asset[]
 
   @@unique([tenantId, companyNumber])
+  @@unique([tenantId, accountNumber])
   @@index([tenantId])
   @@map("companies")
 }

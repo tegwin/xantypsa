@@ -260,6 +260,25 @@ type, which keeps every contact, ticket and opportunity attached:
 PATCH /api/companies/{id}   { "type": "customer" }
 ```
 
+### A company's two numbers
+
+`companyNumber` is the built-in id, assigned by the system and read-only. It is
+a per-tenant sequence; the MSP's own organisation is always `0`. The API
+returns it; sending it is ignored.
+
+`accountNumber` is the company's code in your accounting package. It is free
+text, optional, and unique per tenant when set. Sending one another company
+already holds is refused:
+
+```
+PATCH /api/companies/{id}   { "accountNumber": "ACME001" }
+
+400  { "error": "Account number ACME001 is already on Acme Corporation" }
+```
+
+Send `""` or `null` to clear it. Both are stored as `null`, so an unlinked
+company never collides with another unlinked one.
+
 ---
 
 ## Reports

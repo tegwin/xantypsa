@@ -149,7 +149,7 @@ export default function CompanyDetailPage() {
       </div>
 
       {/* Tab Content */}
-      {activeTab === 'overview' && <OverviewTab company={company} />}
+      {activeTab === 'overview' && <OverviewTab company={company} onUpdate={refetch} />}
       {activeTab === 'portal' && <PortalTab company={company} onRefresh={refetch} />}
       {activeTab === 'contacts' && <ContactsTab company={company} onRefresh={refetch} />}
       {activeTab === 'sites' && <SitesTab company={company} onRefresh={refetch} />}

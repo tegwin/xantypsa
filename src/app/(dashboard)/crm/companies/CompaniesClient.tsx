@@ -11,7 +11,8 @@ import { useReferenceFormat } from '@/hooks/useReferenceFormat';
 import { isOwnCompany } from '@/lib/companyNumber';
 
 interface Company {
-  id: string; companyNumber: number | null; isSystem: boolean; isCatchAll: boolean;
+  id: string; companyNumber: number | null; accountNumber: string | null;
+  isSystem: boolean; isCatchAll: boolean;
   name: string; type: string; industry: string; phone: string; email: string;
   website: string; logoUrl?: string; city: string; isActive: boolean; contacts: number; tickets: number; contracts: number; createdAt: string;
 }
@@ -46,10 +47,16 @@ export default function CompaniesClient({ companies: initial }: { companies: Com
   const { ref } = useReferenceFormat();
   const [search, setSearch] = useState("");
   const [showModal, setShowModal] = useState(false);
-  const [form, setForm] = useState({ name: "", type: "customer", industry: "", email: "", phone: "", website: "", city: "", country: "" });
+  const [form, setForm] = useState({ name: "", type: "customer", industry: "", email: "", phone: "", website: "", city: "", country: "", accountNumber: "" });
   const [saving, setSaving] = useState(false);
 
-  const filtered = initial.filter((c) => `${c.name} ${c.industry} ${c.city}`.toLowerCase().includes(search.toLowerCase()));
+  // Search covers both numbers as well as the name, so a code read off an
+  // invoice finds the company it belongs to.
+  const filtered = initial.filter((c) =>
+    `${c.name} ${c.industry} ${c.city} ${c.accountNumber ?? ''} ${ref('company', c.companyNumber)}`
+      .toLowerCase()
+      .includes(search.toLowerCase()),
+  );
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault(); setSaving(true);
@@ -60,8 +67,16 @@ export default function CompaniesClient({ companies: initial }: { companies: Com
   }
 
   const columns = [
-    { key: "companyNumber", header: "Reference", render: (c: Company) => (
+    // Two different things, deliberately side by side. The ID is ours and is
+    // never typed in; the account number is theirs, from the accounting
+    // package, and is.
+    { key: "companyNumber", header: "ID", render: (c: Company) => (
       <span className="font-mono text-xs text-surface-400">{ref('company', c.companyNumber)}</span>
+    ), className: "w-28" },
+    { key: "accountNumber", header: "Account no.", render: (c: Company) => (
+      c.accountNumber
+        ? <span className="font-mono text-xs text-surface-300">{c.accountNumber}</span>
+        : <span className="text-surface-600">-</span>
     ), className: "w-28" },
     { key: "name", header: "Company", render: (c: Company) => (
       <div className="flex items-center gap-3">
@@ -119,6 +134,15 @@ export default function CompaniesClient({ companies: initial }: { companies: Com
             {value:"prospect",label:"Prospect"},{value:"customer",label:"Customer"},{value:"vendor",label:"Vendor"},{value:"partner",label:"Partner"}
           ]} />
           <Input label="Industry" value={form.industry} onChange={update("industry")} />
+          {/* Theirs, not ours: the code this customer has in Xero, QuickBooks
+              or whatever the books are kept in. Optional, and left blank until
+              the company is actually linked. */}
+          <Input
+            label="Account number"
+            value={form.accountNumber}
+            onChange={update("accountNumber")}
+            placeholder="Their code in your accounting package"
+          />
           <div className="grid grid-cols-2 gap-4">
             <Input label="Email" type="email" value={form.email} onChange={update("email")} />
             <Input label="Phone" value={form.phone} onChange={update("phone")} />

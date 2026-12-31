@@ -74,6 +74,19 @@ export const PATCH = withTenant(async (req: NextRequest, session: any) => {
     }
   }
 
+  // Checked before the write so a clash reads as a sentence rather than a
+  // Prisma constraint error.
+  const accountNumber = body.accountNumber?.trim() || null;
+  if (body.accountNumber !== undefined && accountNumber) {
+    const clash = await prisma.company.findFirst({
+      where: { tenantId: session.user.tenantId, accountNumber, id: { not: id } },
+      select: { name: true },
+    });
+    if (clash) {
+      return errorResponse(`Account number ${accountNumber} is already on ${clash.name}`, 400);
+    }
+  }
+
   const updated = await prisma.company.update({
     where: { id },
     data: {
@@ -94,6 +107,9 @@ export const PATCH = withTenant(async (req: NextRequest, session: any) => {
       ...(body.postcode !== undefined && { postcode: body.postcode }),
       ...(body.country !== undefined && { country: body.country }),
       ...(body.industry !== undefined && { industry: body.industry }),
+      // Cleared back to null rather than an empty string, for the same reason
+      // as on create: the unique index treats '' as a real value.
+      ...(body.accountNumber !== undefined && { accountNumber }),
       // Portal: whether it is on, its address, and how it is branded.
       ...(body.portalEnabled !== undefined && { portalEnabled: !!body.portalEnabled }),
       ...(body.portalSlug !== undefined && {
